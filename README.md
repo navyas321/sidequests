@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-7c5cff)
-![skills](https://img.shields.io/badge/skills-37-2ea043)
+![skills](https://img.shields.io/badge/skills-38-2ea043)
 
 What started as two one-off migrations (Google Photos → iCloud de-dupe, and
 song/source identification from a clip) has grown into a catalog of runbooks
@@ -55,6 +55,7 @@ Skills grouped by theme. Each links to its runbook; one line is the gist.
 | **[feature](skills/feature/SKILL.md)** | Drive a feature end-to-end through a full agile-scrum SDLC — scope & design (plan-mode gate), implement, test & verify (adversarial review), release. |
 | **[bugfix](skills/bugfix/SKILL.md)** | Drive a bug to a verified fix via a lightweight scrum loop — reproduce, fix the root cause, add a regression test, verify green, release. |
 | **[releasing](skills/releasing/SKILL.md)** | Cut clean releases the right way — continuous-beta / tag-cut-stable: bump beta, generate a changelog from git, and (on request) tag an annotated stable. |
+| **[timed-release](skills/timed-release/SKILL.md)** | Turn "feature stop at 9:45, release before 10" into one schedule an orchestrator and its builders follow: builders keep building until the stop, what is green at the stop ships and the rest is parked, times worked backwards from measured CI, release prep in parallel, cross-review only. Ships `timeline.py` + tests. |
 | **[receipts](skills/receipts/SKILL.md)** | Unbiased "show me the receipts" audit — an independent sub-agent checks every instruction from a time window against what actually shipped (git/backlog/code) and files a ticket per miss. |
 | **[backlog-hygiene](skills/backlog-hygiene/SKILL.md)** | Spring-clean a shared agent backlog so its states tell the truth: close only what is verifiably done, empty the "paused" parking lot, turn fake "risk accepted" items into honest wontfix/open, recover orphans, re-check stale blockers, split follow-ups before closing — then fix what made the pile. Ships a read-only `triage_report.py` + tests. |
 | **[ui-copy-trim](skills/ui-copy-trim/SKILL.md)** | Cut verbose UI helper text (subtitles, captions, hints, status lines) to a few words: a stdlib scanner finds candidates, a short rewrite rule keeps the outcome and drops the mechanism, content and opt-in detail stay, then a phone-width render check in both themes. Ships `copy_scan.py` + tests. |
@@ -505,7 +506,7 @@ standalone — e.g. `agent-coordination-gates/coord.py` + `gates.py`,
 `checksync.py`), `source-finder/scripts/` (audio/fingerprint/transcribe),
 `photo-reconciler/scripts/reconcile.py`, `game-mod-setup/scripts/modledger.py`, `settings-ab-test/scripts/abtest.py`,
 `network-stutter-triage/scripts/` (`interleaved_ping.ps1`, `ping_report.py`), `handheld-ftp-backup/scripts/` (FTP
-inventory, backup, restore), `machine-config-journal/scripts/journal.py`, and `watcher-reliability/watcher-preflight.ps1`.
+inventory, backup, restore), `machine-config-journal/scripts/journal.py`, `timed-release/scripts/timeline.py`, and `watcher-reliability/watcher-preflight.ps1`.
 
 ## Updating
 
