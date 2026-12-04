@@ -28,6 +28,8 @@ and then the release was late anyway.
   sets a clock time.
 - The owner moves a time ("make that 10:15"). Re-run the timeline and send the shifted times at
   once.
+- Not for releases without an owner's clock time: never invent a due time. Use the headline
+  release list in the releasing skill (one headline that must ship, two tries for the rest).
 
 ## The rules
 

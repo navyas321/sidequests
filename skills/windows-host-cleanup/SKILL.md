@@ -9,7 +9,7 @@ description: >-
   rebooting it away. Use when the user says "C: is almost full", "clean up the C drive", "what's safe
   to delete", "remove temp and dev files", "what starts with Windows", "why does this pop up at
   sign-in", "disable these startup items", "this process won't die / access denied", or "do some dev
-  cleanup". Ships a read-only autostart_inventory.ps1.
+  cleanup", "clean up old worktrees / build folders". Ships a read-only autostart_inventory.ps1.
 allowed-tools: Bash, PowerShell, Read, Write, Grep, Glob
 argument-hint: "[space|autostart|process|dev] [drive or process name]"
 ---
@@ -82,7 +82,26 @@ Look for long-running interpreters and test servers (`python -m http.server`, he
 tasks. Kill only what you can prove is orphaned and yours; long-running services that belong to the
 machine's purpose stay. Record the "found clean" list so the sweep is not repeated next week.
 
-## 5. Record it
+## 5. Build trees of an agent fleet
+
+Worktrees, build folders, run folders and import caches of finished pieces are usually the bulk.
+
+- **A cleanup script, list first:** a dry run prints every folder, its size and why it may go; the
+  remove step runs only after that list is read. Report free space measured over the whole drive,
+  not over the script's own list.
+- **Keep every active builder's tree** (pass the active list in; anything with a live agent, a
+  held lock slot or an open PR stays) and any shared base that other trees link into.
+- **A folder whose `.git` is a folder is a repository:** never removed in a cleanup (its worktrees
+  and unpushed branches die with it). A worktree (`.git` is a file) goes only when clean and its
+  branch exists on the remote.
+- **Unlink junctions before deleting.** Walk the folder without following links, remove each
+  directory junction or symlink itself (`rmdir <link>` in cmd, `os.rmdir`/`os.unlink` on the link),
+  then delete the folder. Never recurse through a link: a recursive delete that went through a
+  junction emptied a shared asset folder that every other tree linked to, and every later test pass
+  ran without its assets.
+- Run it when the disk is under the aim or after a release, not after every merge.
+
+## 6. Record it
 
 Every change gets a line in the machine's config journal (see `machine-config-journal`): what, why,
 how to reverse. Cleanup that freed space gets before/after numbers.

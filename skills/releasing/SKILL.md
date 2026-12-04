@@ -6,7 +6,9 @@ description: >-
   explicit request) tag a stable release. Use when the user says "cut a release",
   "make a stable release", "bump the version", "increment beta", "tag vX.Y.Z",
   "what should the next version be", "release this", "ship a release", "write the
-  release notes", or "the preflight won't let me cut this stable". Honors
+  release notes", "the preflight won't let me cut this stable", "what goes in this
+  release", "headline", or "when does this release ship". Covers the headline release
+  list (one headline that must ship, two tries for every other piece, no clock). Honors
   a continuous-beta / tag-cut-stable model where beta always runs ahead of
   stable. Project-agnostic; works in any git repo. Reads the repo's own
   RELEASING.md / docs if present and follows it over these defaults.
@@ -140,6 +142,32 @@ cat VERSION 2>/dev/null; grep -m1 '"version"' package.json 2>/dev/null; grep -m1
 git tag --sort=-creatordate | head -1
 # unreleased changes since last stable:
 git log --oneline "$(git tag --sort=-creatordate | head -1)"..HEAD
+```
+
+## Release list with one headline (no clock)
+
+For a fleet that releases as work lands, decide WHAT ships, not WHEN.
+
+- **Write the list before its first piece merges** (e.g. `RELEASE-LIST.json`), with exactly one
+  piece marked as the headline: the piece the release is named for.
+- **A release never ships without its headline.** A release named for a feature that shipped
+  without it is the failure this prevents (it happened on two releases in a row).
+- **Every other piece gets two tries.** Keep a counter per piece; bump it on each failed fix
+  round. After the second failure the piece moves to the next release's list. There is no third
+  round: cut the piece to its proven part, take it over, or move it.
+- **Ship the moment the list is done:** headline merged, every other piece merged or moved. The
+  orchestrator's health script trips on "list merged", and that trip is acted on first.
+- **The list grows only** for a fault that breaks the product, or on the owner's word.
+- **No release clock or due times** unless the owner gives a clock time (then use the
+  timed-release skill). A self-imposed clock was measured over several releases: it worked one
+  night, then missed three releases by 6-20 hours, asked for releases with nothing merged, and
+  fought the rule to keep a planned release whole.
+
+```json
+{"release": "1.4.0", "pieces": [
+  {"id": "map-editor", "headline": true, "tries": 0, "state": "open"},
+  {"id": "undo-history", "tries": 1, "state": "merged"},
+  {"id": "export-png", "tries": 2, "state": "moved:1.5.0"}]}
 ```
 
 ## Release cadence & enforcement (don't let releases lapse)

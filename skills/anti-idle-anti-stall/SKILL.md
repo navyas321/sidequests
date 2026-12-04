@@ -8,8 +8,11 @@ description: >-
   claims/leases of a shield-holding actor whose heartbeat went stale with no commits (the corpse
   that wedges the drain), and kills its process. Use when building an autodev/backlog-watcher or
   /loop "finish everything" system and it (a) ends turns / sleeps while open work remains and nobody
-  is shipping, or (b) has one stalled agent holding shields that block every other lane. Windows +
-  a coord.py-style lease bus assumed; pure stdlib; both guards are lightweight + fail-open.
+  is shipping, or (b) has one stalled agent holding shields that block every other lane. Also: an
+  orchestrator that ends turns "waiting for the build" (a wait starts the next work: code-only
+  builders on the next release), and recovery after an app restart killed every agent (orphaned
+  lock slots, resume each agent from its transcript). Windows + a coord.py-style lease bus assumed;
+  pure stdlib; both guards are lightweight + fail-open.
 ---
 
 # Anti-idle + anti-stall playbook
@@ -131,3 +134,24 @@ Two rules, both now standing:
   extracts, backups) and finish its remaining scope directly. A lane that died post-work leaves
   everything needed; both real cases (P2b retest, BL-2243 icon verify) were completed this way in
   minutes from recovered artifacts.
+
+## Field learnings (one orchestrator + builder agents sharing one PC)
+
+- **A wait starts the next work.** The moment a check, a full test run, a heavy run, a read or a
+  queue for the PC starts, begin the next unblocked piece in another worktree (its facts, its code,
+  or the release paperwork). Before ending any turn on a wait, check that the NEXT release's
+  unblocked pieces each have a **code-only builder**: no local build or heavy run, CI tests it, and
+  its proof is a ready script for when the PC is free. These come on top of the PC-builder cap
+  because they never queue; keep them few (about 3) and their PRs as drafts, so the open-PR count
+  stays honest. A turn ends on a wait only when every piece is blocked, and it says which and why.
+  A shorter check only shrinks the idle time; starting other work removes it.
+- **Recovery after an app restart kills every agent.** Background agents die with the app; their
+  heavy jobs may not.
+  1. Read the shared PC lock first. A slot held by a job whose agent is gone is orphaned.
+  2. Resume each agent from its saved transcript (message it by id) with one paragraph: "You were
+     stopped by an app restart at <time>. Your task: <one line>. Check your worktree, branch and the
+     lock, then resume where you were. Report what you had to redo."
+  3. Stop an orphaned job only when its result is already known to be useless (its input changed,
+     or nobody will read it) AND it blocks release work. Otherwise let it finish and hand its
+     result to the resumed agent.
+  4. Run the health script before starting anything new, and act on its TRIP lines first.
