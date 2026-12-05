@@ -170,6 +170,25 @@ For a fleet that releases as work lands, decide WHAT ships, not WHEN.
   {"id": "export-png", "tries": 2, "state": "moved:1.5.0"}]}
 ```
 
+## Proof cost and the proven artifact
+
+- **The proven artifact IS the installed artifact.** If a release runs a full install as its proof
+  (fresh setup on a copy of the user's data), keep that proven copy and swap it into place at
+  release time: back up first, check the published file's hash equals the proven one, check the
+  live data (saves, settings) has not changed since the proof, swap by rename, verify, and roll back
+  on any failure. Fall back to the full install only when a check fails. Running setup twice (once
+  to prove, once to install) doubles the slowest step of every release.
+- **Know what a proof costs before you rerun it.** An incremental setup reruns only the parts whose
+  recipe or inputs changed. A docs-only change needs no new proof at all. A release that adds new
+  areas or bumps many recipes will be slow; one that does not should be fast. If a small change
+  makes the proof slow, that is a cache bug, so file it.
+- **Combine releases that are ready together.** When the next two releases are both merged, or
+  nearly, cut one release with both lists. Each release has a fixed cost (proof, tag, install, notes,
+  pictures). Paying it twice in the same hour buys nothing.
+- **Make install speed a feature.** The user's first install and the release proof are the same
+  code path. Parallel imports across cores and skipping unchanged parts speed up both the user's
+  install and every release after it, so schedule that work early.
+
 ## Release cadence & enforcement (don't let releases lapse)
 
 Cutting releases is not only an on-request action — it is a **cadence** the agent
