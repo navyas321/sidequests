@@ -155,3 +155,19 @@ Two rules, both now standing:
      or nobody will read it) AND it blocks release work. Otherwise let it finish and hand its
      result to the resumed agent.
   4. Run the health script before starting anything new, and act on its TRIP lines first.
+- **A PC hold starts when its file appears, not when it is announced.** A release proof needs the
+  PC to itself, so the job runner holds queued jobs while a hold file exists. Announcing it early
+  ("the proof is coming, switch to code only") made two builders stop using the PC almost an hour
+  before the proof could start. That hour was lost: the proof itself was still waiting on the
+  release build. Builders keep building and using the PC as normal until the hold file exists, and
+  start again the moment it is gone. Never stop them early by message, at a cut, or at a release PR.
+- **During a hold, a builder is never just waiting.** "Don't just let them wait for the build."
+  While the hold is on, or while any job of theirs runs or is queued, they take the next piece and
+  do every part that needs no PC: its code, tests, design and PR. CI is the compile. The job's
+  report interrupts them; they do not sleep until it arrives.
+- **A job that would hold up a ready proof by more than a few minutes is stopped and requeued.**
+  It is stopped by process tree and its owner is told. The proof waits for running jobs to finish,
+  so one long job can idle the whole release.
+- **Scan the whole PC for strays every heartbeat** (the stray-process-scan skill). A slow proof was
+  sharing the CPU with four forgotten whole-disk searches from builders. Checking only the proof's own
+  processes missed them.

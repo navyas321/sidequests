@@ -185,6 +185,14 @@ For a fleet that releases as work lands, decide WHAT ships, not WHEN.
 - **Combine releases that are ready together.** When the next two releases are both merged, or
   nearly, cut one release with both lists. Each release has a fixed cost (proof, tag, install, notes,
   pictures). Paying it twice in the same hour buys nothing.
+- **A release you did not start yourself needs a waiter, or nothing tells you it moved.** When a
+  job runner or a cut script starts the release (build, proof, publish, install), no background task
+  of the orchestrator ends with it. Milestones then reach the orchestrator only at the next heartbeat,
+  or from the owner: "Why did I have to tell you the proof was done?" From the moment the release
+  starts, run a small waiter as your own background task. It reads the release log every few seconds,
+  holds no lock on it, and exits at the next milestone (proof started, proof ended, published,
+  installed), or at once on any FAIL line. Its exit is the signal: act, tell the owner the milestone
+  in one line, and start it again for the next milestone.
 - **Make install speed a feature.** The user's first install and the release proof are the same
   code path. Parallel imports across cores and skipping unchanged parts speed up both the user's
   install and every release after it, so schedule that work early.

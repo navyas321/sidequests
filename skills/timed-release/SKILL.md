@@ -161,6 +161,16 @@ Report back now: what is in progress, whether each item will make <stop>, today'
   moment. Wait for green, or park the feature.
 - **Times drifting between sessions.** When the owner moves the time, every builder gets the
   shifted clock in one message, at once.
+- **A cadence clock that starts at the cut.** With a repeating cadence ("a release every 2 hours"),
+  the next list's clock starts when the previous release is **published**, not when its cut
+  started. A release step (build, proof, install) can take most of the interval, and the owner's
+  words were "the timer should start after the last release has finished". The previous clock
+  started at the cut, so it was already near zero when the next list opened.
+- **A due time computed from the list's size.** Dividing the open pieces by a rate made one list due
+  11 hours out, while the orchestrator was telling the owner "the next cut is at 21:00". A cadence
+  list is due *cadence minutes* after it opens, whatever its size. Whatever has merged by then ships.
+- **A cut at an odd minute.** When the owner names a clock time ("make the cut at a clean 19:00"),
+  set the due time to exactly that instant in UTC. Do not leave it at the computed 18:47.
 
 ## timeline.py
 

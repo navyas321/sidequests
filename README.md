@@ -47,6 +47,7 @@ Skills grouped by theme. Each links to its runbook; one line is the gist.
 | **[watcher-cleanup](skills/watcher-cleanup/SKILL.md)** | Scan for and clean dead/orphaned custom watchers — reconcile the prompt-file + scheduled-task + health-record trio so config litter and stale health entries don't accumulate. |
 | **[durable-claude-automation](skills/durable-claude-automation/SKILL.md)** | Make scheduled Claude runs and the remote session survive desktop-app restarts/updates/crashes — move the schedule into Windows Task Scheduler (headless `claude -p`) + an app watchdog, and resolve the real CLI so a broken PATH wrapper can't silently fail every spawn. |
 | **[shipment-watch](skills/shipment-watch/SKILL.md)** | Watch a vendor's batch-shipping dashboard ("orders 3214xx–3237xx shipped") for the batch covering your order: notify once, retry delivery, self-disarm, injection-safe messages — then estimate arrival from the page's own history. Ships `shipwatch.py` + tests. |
+| **[stray-process-scan](skills/stray-process-scan/SKILL.md)** | Find and stop what agent sessions leave running on a Windows PC: whole-disk searches, orphaned `tail -F`/`grep`/`sleep` from dead pipes, duplicate waits; leaves deliberate detached waits and real jobs alone (handles Git Bash's fork-stub parents). Ships a list-only `stray-scan.ps1` for every heartbeat. |
 
 ### 🏃 Dev SDLC (agile-scrum)
 
@@ -68,6 +69,7 @@ Skills grouped by theme. Each links to its runbook; one line is the gist.
 | **[session-context](skills/session-context/SKILL.md)** | Keep continuity across sessions — orient a new agent on where a project stands, or checkpoint state so the next session resumes exactly where this one left off. |
 | **[memory-compaction](skills/memory-compaction/SKILL.md)** | Keep an agent's memory lean and its context compaction-resilient — compact the `MEMORY.md` index + one-fact files (merge, prune, split, fix drift) and steer live `/compact` so durable facts survive. |
 | **[context-engine](skills/context-engine/SKILL.md)** | Local, zero-spend recall for an agent — a stdlib BM25 index (+ optional CPU LSA/hybrid) over notes/backlog so a fresh session finds prior decisions & dupes at pickup. No vector DB or embeddings API. |
+| **[save-sidequest](skills/save-sidequest/SKILL.md)** | "Save sidequest": turn the lessons learned recently (memory files, decision logs, owner corrections) into new or updated skills in this repo, stripped of private details, then update the index files, push, and install the new plugin version here. |
 
 ### ⏳ Usage limits & cost control
 
@@ -507,7 +509,7 @@ standalone — e.g. `agent-coordination-gates/coord.py` + `gates.py`,
 `checksync.py`), `source-finder/scripts/` (audio/fingerprint/transcribe),
 `photo-reconciler/scripts/reconcile.py`, `game-mod-setup/scripts/modledger.py`, `settings-ab-test/scripts/abtest.py`,
 `network-stutter-triage/scripts/` (`interleaved_ping.ps1`, `ping_report.py`), `handheld-ftp-backup/scripts/` (FTP
-inventory, backup, restore), `machine-config-journal/scripts/journal.py`, `timed-release/scripts/timeline.py`, and `watcher-reliability/watcher-preflight.ps1`.
+inventory, backup, restore), `machine-config-journal/scripts/journal.py`, `timed-release/scripts/timeline.py`, `stray-process-scan/stray-scan.ps1`, and `watcher-reliability/watcher-preflight.ps1`.
 
 ## Updating
 
