@@ -171,3 +171,34 @@ Two rules, both now standing:
 - **Scan the whole PC for strays every heartbeat** (the stray-process-scan skill). A slow proof was
   sharing the CPU with four forgotten whole-disk searches from builders. Checking only the proof's own
   processes missed them.
+
+## Field learnings (an owner watching the agent list on a phone)
+
+The owner saw idle agents before the coordinator did, and corrected it three times in a day. What was
+wrong and what fixed it:
+
+- **A fresh state file is not evidence of work.** The coordinator's idle check looked at each agent's
+  state file and at "I gave it something earlier". Both were wrong. The evidence is the agent's last
+  task notification: "is waiting on its own background work" means IDLE, whatever the state file says.
+  On such a notification, act at once (name work it can do without its running job), not at the next
+  nudge of the loop.
+- **An agent that ended its turn on its own background job IS idle.** It starts a suite, a census or
+  a long import, ends the turn, and the app shows it idle until the job exits. A brief that only says
+  "never idle" does not stop this. The brief needs a standing list of work that needs no running job
+  (code for the next item, censuses, PR text, pre-reads of the next checks) and the rule: after
+  starting a background job, take the next list item in the same turn; end the turn only after writing
+  in the state file which job blocks each item.
+- **A shared, claimable future-work queue the coordinator keeps filled.** One file, one rule at its
+  top: you never end a turn waiting; when every item of your own is blocked, take the top unclaimed
+  item that fits you, write `CLAIMED <who> <time>` on its line, work until your job finishes, then go
+  back to your list and leave a note on the item. Items are code or reading that needs no heavy slot,
+  each ending in a branch or draft PR and one line to the coordinator. Agents tell the coordinator
+  when fewer than two unclaimed items are left, before they run out.
+- **Partial output of a long job is readable.** Do not wait for the done marker: count the finished
+  items as their files land, and judge the early ones while the rest run.
+- **Never report "nothing else it can do".** The owner's reaction was that this line is unacceptable.
+  If a status line has to say an agent is blocked, it also names the work it was just given.
+- **On every status request, and on every loop nudge, check each agent** and say in the reply how many
+  were idle and what each was given.
+- **The driver prepares the next round while one runs:** the next build, cherry-pick lists, the still
+  lists.

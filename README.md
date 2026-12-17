@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-7c5cff)
-![skills](https://img.shields.io/badge/skills-39-2ea043)
+![skills](https://img.shields.io/badge/skills-44-2ea043)
 
 What started as two one-off migrations (Google Photos → iCloud de-dupe, and
 song/source identification from a clip) has grown into a catalog of runbooks
@@ -76,6 +76,7 @@ Skills grouped by theme. Each links to its runbook; one line is the gist.
 | Skill | What it does |
 | --- | --- |
 | **[usage-limit-guard](skills/usage-limit-guard/SKILL.md)** | Keep a repo-backed autonomous loop making progress across Claude's 5h/weekly limits and outages — read local token-burn, detect the limit headlessly, and resume from durable repo state instead of `--resume`. |
+| **[pipeline-fix-verify-loop](skills/pipeline-fix-verify-loop/SKILL.md)** | Fix a visual or data fault judged only after a slow pipeline: name the fault from the shipped files, prove on the smallest case, count breadth across all data before building, let the picture decide, second reviewer for wide rules. |
 | **[github-actions-cost-control](skills/github-actions-cost-control/SKILL.md)** | Diagnose and stop GitHub Actions free-tier minute burn — find the biggest burners (paused-project crons, macOS 10× runners, burst-commit CI) and fix them. |
 
 ### 🎮 Gaming rig, handhelds & desktop (Windows)

@@ -209,6 +209,38 @@ one orchestrator that drives background builder agents.
   data-driven registries such as recipe or ID lists one entry per file, or keys that never collide,
   instead of one growing JSON array.
 
+## Builder context budget (write it into every brief)
+
+Builders burned 300-380k tokens of context in 30-40 minutes. The cause was always the same: printing
+build, test and import logs into the conversation, and reading whole files. A brief says:
+
+- **Logs go to files; read them with `tail` or `grep` only.** Never print a whole build, test or
+  import log. A job's last line is one verdict line plus the first failure.
+- **Read files by line range.** Find the place with grep, then read 40 lines, not the file.
+- **Tables and result lists go to files**; the report to the coordinator carries the path and the
+  verdict.
+- **Hand over at a set size** (say, 250k of context) with a HANDED OVER block in the state file: task,
+  branch, what is done, what is next, paths. Replace the agent at a task boundary, not mid-task.
+- **Measure the handovers.** Five handovers in two hours cost about 30 minutes of re-reading (5-7
+  minutes from hand-over to the new agent's first report). That is a cost line in the audit, and a
+  reason to cut what gets printed.
+
+## Stale test baselines (a lane that tests the wrong code)
+
+A long-running test lane ran for days on a branch 559 commits behind, against an old install, so every
+result meant "old code plus my change", not "current code plus my change". Old local copies of earlier
+releases were also picked up by tests and play runs. Rules:
+
+- **The lane's code and data are named in one file** (branch or commit, install path, data path), and
+  every script reads that file. A script that cannot find it fails; it never falls back to a default
+  that points at an old version.
+- **Refuse silent defaults to an old version.** A message that names the version it is about to use,
+  and compares it with the line's current one, is cheap.
+- **Remove old local release copies at each publish** (install copies, old exe folders, worktrees of
+  old tips), found by name, not by a disk-size scan. Never remove a folder a running process or a
+  lock entry uses, or the one the lane's file names. Keep a list-only mode that prints what would go
+  and why. Release pages and tags on the host are never touched.
+
 ## Failure modes this model has already hit (and the fixes to bake in)
 
 | Failure | Fix |

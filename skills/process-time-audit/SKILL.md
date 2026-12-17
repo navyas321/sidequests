@@ -77,6 +77,31 @@ How to measure, so you can repeat it:
   check. Attribute it to the last job that thread started.
 - **Categories by keyword rules.** Record the rules in the report and treat shares as rough.
 
+## Measuring a short, busy stretch (lane-minutes)
+
+For one afternoon of a coordinator plus a few agents, a week-scale method is too coarse. What worked:
+
+- **Count lane-minutes per shared slot.** For each shared resource (build slot, import or data slot,
+  the one slot that runs the app), split each job's time into *running* and *waiting for the slot*.
+  Sources: lock files and their "waiting for ..." lines, file write times of what each job produced,
+  per-step timing lines in the logs, PR open and merge times. A slot that shows 170 lane-minutes in
+  90 clock minutes (100 running, 70 waiting) is the bottleneck even when no one calls it one.
+- **Look inside the slot's own work.** Time one run phase by phase. In the case seen, half of every
+  "small" run was two passes over all the data, whatever subset was asked for; the fix was in the
+  step, not in the queue.
+- **Analysis-only mode.** When agents are mid-work, the audit changes, starts and stops nothing.
+  Every fix is a proposal unless it says "already ordered". Say so at the top of the report.
+- **Check a claim against the run's own log.** An agent's note ("this run was the wide one") or a
+  file compare against another copy can be wrong: the compared copy may be an old base. Re-derive
+  the claim from the run's log and the timestamps of its outputs before it reaches the owner.
+- **Do not trust an agent's own time stamps.** One agent wrote the wrong hour into its notes. Use
+  file times and lock lines.
+- **Say what was not measured.** Thinking and coding time cannot be read without transcripts; label
+  it "not measurable" or an estimate, rather than folding it into a category.
+- **Label every fix** "small, apply now" or "needs the owner's yes" (anything that adds a gate,
+  changes a release rule, or drops a check). Finish with the three changes you would make first and
+  one question for the owner.
+
 ## 4. Write the 9 major fixes, plus the minor ones
 
 Each fix names: the cause, the hours it cost (with its source), the change, and the check that

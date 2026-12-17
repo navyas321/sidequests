@@ -83,6 +83,20 @@ Put these in the builder brief:
 - **Any search or watch you start ends with your turn.** Start a wait once; if you need its result
   again, read its output file instead of starting a second wait.
 
+## Rules for a shared disk and for stopping things
+
+- **Never delete another agent's scratch folder by date.** Before removing any folder, search the
+  agents' state files and the running command lines for its name. Each agent lists the folders that
+  must stay (its worktree, its base, its run folder) in its state file; cleanup keeps those.
+- **Never put the 10-minute maximum timeout on a shell command.** Background commands and builders
+  sat stalled behind one. Give a command the time it needs; long work is started detached, writes its
+  progress to a log line by line, and is checked by reading the log, never by a command that waits.
+- **Stop a background job by its own process tree, never its parent.** Kill the job's own pid with its
+  children (`taskkill /T /PID <pid>`), then list the children to check none survived. The parent of a
+  background shell can be the agent session itself: killing it ended the session and every agent in
+  it. Before any tree kill, check the target is not the agent app or the shell the session runs in. A
+  stopped job's child can keep a shared heavy slot for half an hour, so check the slot after a stop.
+
 ## Origin
 
 Built during an orchestrator + four-builder game project on one Windows PC. The owner spotted the slow

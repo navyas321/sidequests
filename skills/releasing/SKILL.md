@@ -133,6 +133,22 @@ Notes are for the person using the software, not for the reviewer of the diff.
 - Use the repo's commit identity and IO/atomic-write conventions.
 - Prefer annotated tags (`-a`) so the tag carries a message/changelog.
 
+## Extra checks before the cut
+
+When the owner asks for extra checks before a release:
+
+- **Run each one in full on the line before the cut.** A one-item trial, or a run that died early,
+  does not count. After the cut only the release test and a short confirm remain. In one case a cut
+  at 09:00 was still unpublished at 14:00 because the checks ran after it, the long one first: a
+  124-minute check found nothing, while a 4-minute check and one real install run would have found
+  both faults and let the release publish about 90 minutes after the cut.
+- **Short checks first, long ones last.**
+- **A new check gets one full run before the cut**, and one candidate carries every post-cut fix.
+- **Release checks go ahead of ordinary test rounds** until the release is published.
+- **Do not loosen a test to make a change pass.** Find what the test guards and move the change to
+  where the mechanism allows it. Example: a list pinned to the current version's notes can only change
+  at the version bump, so the change waits for the bump instead of editing the pin.
+
 ## Quick commands
 
 ```

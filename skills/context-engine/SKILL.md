@@ -113,6 +113,21 @@ flip it from inside an agent.
 
 ---
 
+## When the decision log is too long to read
+
+Agents skip a decision log of thousands of lines, so a decision they needed gets missed or re-asked.
+Do not tell them to read it whole. Give them a lookup instead:
+
+- **Search by subject.** Index the log with this engine (one record per entry) and query it by the
+  words of the task when a brief is written, not when the agent starts. Paste the top few entries and
+  their ids into the brief.
+- **A topic index.** A short file mapping each subject to the entry ids that settle it, so a lookup is
+  one grep.
+- **"Replaced by" marks.** When a decision is overturned, mark the old entry "replaced by <id>" (and
+  the new one "replaces <id>"). The lookup follows the mark, so an overturned decision is never handed
+  out as binding. Without this, a brief quotes a void rule.
+- **Run the lookup at brief time** and again before acting on any rule older than the current phase.
+
 ## Tuning (only if your corpus is unusual)
 
 The constants in `context_engine.py` (`K1=1.5`, `B=0.75`, `TITLE_BOOST=2`,
