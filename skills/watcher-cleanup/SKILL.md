@@ -1,3 +1,8 @@
+---
+name: watcher-cleanup
+description: Find and remove dead or orphaned custom watchers (scheduled agent jobs that still exist as config but no longer do anything): scan, classify, clean safely. Companion to watcher-reliability.
+---
+
 # watcher-cleanup — dead/orphaned custom-watcher scan + clean
 
 Companion to `watcher-reliability` (which covers a watcher **failing to run correctly**: auth,
@@ -44,7 +49,7 @@ Three things this pattern deliberately does NOT do:
   reach "all clean". **Maintain an explicit RESERVED-SLUGS set** (excluded at the task-query source
   AND belt-and-suspenders in clean) for every core task name that lives under the prefix.
 
-## Reference implementation (life-in-tabs, BL-1079 + BL-1081)
+## Reference implementation (a private hub)
 
 - `serve_life.py`:
   - `_WATCHER_RESERVED_SLUGS` — core-infra task names under the prefix, never scanned/cleaned.
@@ -75,5 +80,5 @@ Get-ScheduledTask -TaskName '<app>-watcher-*','<core task names>'
 Same as `watcher-reliability`: Windows PowerShell 5.1-compatible `Get-ScheduledTask` query,
 `CREATE_NO_WINDOW` subprocess flags (no console flash), stdlib-only.
 
-*Origin: extracted from life-in-tabs BL-1079 (orchestrator-built scan/clean + Home button) and
-hardened by the BL-1081 reserved-slug incident the same night.*
+*Origin: extracted from a private hub (an orchestrator-built scan/clean + Home button) and
+hardened by a reserved-slug incident the same night.*

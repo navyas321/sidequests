@@ -53,7 +53,7 @@ Else ALLOW — a **drained board** or a **live fleet already draining** is a leg
   ALLOW. Never loop the model forever.
 - Opt-out env var (e.g. `LIT_NO_ANTIIDLE=1`) + a repo/API override env for a test rig.
 
-Reference impl: `life-in-tabs/scripts/anti-idle-guard.py`.
+Reference impl: a private hub's `scripts/anti-idle-guard.py`.
 
 ## Guard 2 — the stall-reaper
 
@@ -76,7 +76,7 @@ reclaim on the bus so live lanes see the freed shields. Read the RAW held shield
 in-memory prune would zero them. Write a health record; exit 0 always (a reaper must never fail its
 own scheduled task).
 
-Reference impl: `life-in-tabs/scripts/stall_reaper.py` (sibling to `autodev_watchdog.py`).
+Reference impl: a private hub's `scripts/stall_reaper.py` (sibling to `autodev_watchdog.py`).
 
 ## Wiring checklist
 
@@ -132,7 +132,7 @@ Two rules, both now standing:
 - **Escalation on repeat stalls: recover + take over, don't re-nudge.** If the SAME lane stalls a
   second time, stop messaging it — recover its on-disk/on-device artifacts (logs, screenshots,
   extracts, backups) and finish its remaining scope directly. A lane that died post-work leaves
-  everything needed; both real cases (P2b retest, BL-2243 icon verify) were completed this way in
+  everything needed; both real cases (a hardware retest and an icon check) were completed this way in
   minutes from recovered artifacts.
 
 ## Field learnings (one orchestrator + builder agents sharing one PC)

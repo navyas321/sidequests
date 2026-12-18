@@ -101,7 +101,7 @@ the hybrid arm is available.
 ## Make recall un-skippable (recommended)
 
 An agent that *can* query but often forgets to is only half a solution. The durable
-pattern (proven in the life-in-tabs hub) is to **enforce recall server-side at the
+pattern (proven in a private hub) is to **enforce recall server-side at the
 moment a task moves to in-progress**: when an item is picked up, run the query, attach
 the top hits to the response, AND stamp them as a comment on the item. The agent then
 receives related prior art with zero action required — and the recall is visible on
@@ -137,7 +137,7 @@ a small set of (query → relevant-doc-ids) judgments, measure Recall@K / MRR, a
 only changes that improve a metric while regressing none. On that corpus, a BM25+
 delta and a x3 title boost were measured and *dropped* because they hurt recall.
 
-**Measured on the field corpus (45 queries / 185 judgments, life-in-tabs BL-1104→BL-1195):**
+**Measured on the field corpus (45 queries / 185 judgments, a private hub's backlog):**
 adding the Tier-2 hybrid arm lifted overall **Recall@5 0.447 → 0.492**, Hit@5 0.711 → 0.800,
 MRR 0.665 → 0.686, and **concept-following Recall@5 by ~32% (0.320 → 0.410)** — all while
 **preserving keyword MRR (~0.88)**. That guardrail is the point: the dense arm only earns its
