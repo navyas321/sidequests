@@ -10,8 +10,8 @@
 
 What started as two one-off migrations (Google Photos → iCloud de-dupe, and
 song/source identification from a clip) has grown into a catalog of runbooks
-distilled from real problems solved across the author's projects — a personal
-hub, autonomous dev fleets, an agentic trading stack, and a gaming rig. The bulk
+distilled from real problems solved while building software with autonomous
+agents and tuning a gaming PC. The bulk
 of it is **agent operations**: how to make a fleet of autonomous Claude agents
 pick up the right work, coordinate without collisions, stay alive across usage
 limits and app restarts, and never silently stall.
@@ -25,86 +25,88 @@ Claude, or just `python` them directly.
 
 ## Catalog
 
-Skills grouped by theme. Each links to its runbook; one line is the gist.
+All 44 skills, grouped by what they are for. Each links to its runbook.
 
-### 🤖 Building agents & multi-agent orchestration
-
-| Skill | What it does |
-| --- | --- |
-| **[cross-agent-review](skills/cross-agent-review/SKILL.md)** | Independently vet another agent's work or turn verified evidence into a durable session report; exposes intent mismatches, shortcuts, unsupported claims, installation drift, and likely leftover processes. |
-| **[fable-fleet-orchestration](skills/fable-fleet-orchestration/SKILL.md)** | Run a fleet of USER-VISIBLE peer sessions (a top-tier coordinator orchestrating opus/sonnet/haiku workers the user spins up) — headcount planning, tier files + kickoff prompts, bus/backlog substrate, review gates, anti-idle. The working model behind a ~20-item overnight release. Also the solo variant: one orchestrator that merges and releases, cheaper builders in their own worktrees, a shared-PC lock, builder/open-PR caps, a health script whose TRIP lines are orders, and a three-check merge gate. |
-| **[agentic-best-practices](skills/agentic-best-practices/SKILL.md)** | A working checklist of Anthropic's current guidance for building with Claude — prompting, agent-vs-workflow design, skills/subagents/hooks/CLAUDE.md, context engineering, tool & MCP design, and reliability. |
-| **[agent-task-pickup](skills/agent-task-pickup/SKILL.md)** | Rank a shared backlog so an autonomous agent picks the RIGHT next task (severity, provenance, unblocking, quick-wins) while gating risky work to a human lane. Ships `pickup.py` + tests. |
-| **[agent-coordination-gates](skills/agent-coordination-gates/SKILL.md)** | Let a fleet of agents share ONE backlog without collisions — enforce the create/pickup/pause/close lifecycle at the data layer, plus a file-lease + bulletin bus. Ships `coord.py` + `gates.py`. |
-| **[anti-idle-anti-stall](skills/anti-idle-anti-stall/SKILL.md)** | Deterministic guards + orchestrator discipline that keep an agent fleet draining and never idling — a Stop hook that blocks parking while work remains, a stall-reaper that frees a stalled shield-holder's leases, and field-proven lane rules: a stopped subagent's "my watcher will resume me" is false by default (verify + nudge), take over a twice-stalled lane from its recovered artifacts, and run fallback heartbeats at ≤10 min while lanes are actively working; a wait starts the next work (code-only drafts for the next release), and recovery after an app restart kills every agent. |
-| **[two-agent-build-test-loop](skills/two-agent-build-test-loop/SKILL.md)** | An autonomous SDLC where a BUILD agent self-verifies and ships a test-ready artifact, and a TEST agent on REAL target hardware runs a command-level scorecard and opens a report PR — the git handoff is the loop. Captures the branch/CI-tier/release conventions + the stale-alpha, merge-fusion, and device-gated traps. |
-
-### 🩺 Watchers, reliability & durable automation
+### 🤖 Agent fleets & coordination
 
 | Skill | What it does |
 | --- | --- |
-| **[watcher-reliability](skills/watcher-reliability/SKILL.md)** | Preflight pattern for headless Claude/MCP watchers — verify auth, MCP servers, codec, and repo state up front so scheduled runs fail loud at the start, not silently mid-run. Ships `watcher-preflight.ps1`. |
-| **[watcher-cleanup](skills/watcher-cleanup/SKILL.md)** | Scan for and clean dead/orphaned custom watchers — reconcile the prompt-file + scheduled-task + health-record trio so config litter and stale health entries don't accumulate. |
-| **[durable-claude-automation](skills/durable-claude-automation/SKILL.md)** | Make scheduled Claude runs and the remote session survive desktop-app restarts/updates/crashes — move the schedule into Windows Task Scheduler (headless `claude -p`) + an app watchdog, and resolve the real CLI so a broken PATH wrapper can't silently fail every spawn. |
-| **[shipment-watch](skills/shipment-watch/SKILL.md)** | Watch a vendor's batch-shipping dashboard ("orders 3214xx–3237xx shipped") for the batch covering your order: notify once, retry delivery, self-disarm, injection-safe messages — then estimate arrival from the page's own history. Ships `shipwatch.py` + tests. |
-| **[stray-process-scan](skills/stray-process-scan/SKILL.md)** | Find and stop what agent sessions leave running on a Windows PC: whole-disk searches, orphaned `tail -F`/`grep`/`sleep` from dead pipes, duplicate waits; leaves deliberate detached waits and real jobs alone (handles Git Bash's fork-stub parents). Ships a list-only `stray-scan.ps1` for every heartbeat. |
+| **[fable-fleet-orchestration](skills/fable-fleet-orchestration/SKILL.md)** | Run a fleet of user-visible peer sessions where a top-tier coordinator orchestrates cheaper worker sessions, with tier files, kickoff prompts, review gates and a solo-orchestrator variant. |
+| **[agent-coordination-gates](skills/agent-coordination-gates/SKILL.md)** | Let many agents share one backlog without collisions by enforcing the work lifecycle at the data layer, plus a file-lease and bulletin bus. |
+| **[agent-task-pickup](skills/agent-task-pickup/SKILL.md)** | Rank a shared backlog so an autonomous agent picks the right next task, while gating risky work to a human lane. |
+| **[anti-idle-anti-stall](skills/anti-idle-anti-stall/SKILL.md)** | Keep an agent fleet draining and never idling with a Stop hook, a stall reaper and field-proven orchestrator rules. |
+| **[two-agent-build-test-loop](skills/two-agent-build-test-loop/SKILL.md)** | Run an autonomous SDLC where a build agent ships a test-ready artifact and a test agent on real hardware scores it, with the git handoff as the loop. |
+| **[agentic-best-practices](skills/agentic-best-practices/SKILL.md)** | A working checklist of Anthropic's current guidance for prompting, agents, skills, context engineering and tool design. |
+| **[cross-agent-review](skills/cross-agent-review/SKILL.md)** | Adversarially cross-check another agent's work against user intent and primary evidence, and report intent gaps, shortcuts and unsupported claims. |
+| **[receipts](skills/receipts/SKILL.md)** | Run an unbiased audit where an independent sub-agent checks every instruction from a time window against what actually shipped. |
+| **[decision-review](skills/decision-review/SKILL.md)** | Walk the owner through decisions agents made for them, with plain context and options, so each can be answered from a phone. |
 
-### 🏃 Dev SDLC (agile-scrum)
-
-| Skill | What it does |
-| --- | --- |
-| **[feature](skills/feature/SKILL.md)** | Drive a feature end-to-end through a full agile-scrum SDLC — scope & design (plan-mode gate), implement, test & verify (adversarial review), release. |
-| **[bugfix](skills/bugfix/SKILL.md)** | Drive a bug to a verified fix via a lightweight scrum loop — reproduce, fix the root cause, add a regression test, verify green, release. |
-| **[releasing](skills/releasing/SKILL.md)** | Cut clean releases the right way — continuous-beta / tag-cut-stable: bump beta, generate a changelog from git, and (on request) tag an annotated stable. Plus the headline release list: one headline that must ship, two tries for every other piece, no clock. |
-| **[timed-release](skills/timed-release/SKILL.md)** | Turn "feature stop at 9:45, release before 10" into one schedule an orchestrator and its builders follow: builders keep building until the stop, what is green at the stop ships and the rest is parked, times worked backwards from measured CI, release prep in parallel, cross-review only. Ships `timeline.py` + tests. |
-| **[receipts](skills/receipts/SKILL.md)** | Unbiased "show me the receipts" audit — an independent sub-agent checks every instruction from a time window against what actually shipped (git/backlog/code) and files a ticket per miss. |
-| **[decision-review](skills/decision-review/SKILL.md)** | Walk the owner through decisions agents made for them: plain CAPS title, what it is, their earlier words with ID, what was done instead and by whom, 2-4 options with the recommended first, sizes not times, batched with a count of what is left; every answer becomes a dated decision row that wins over older designs. |
-| **[backlog-hygiene](skills/backlog-hygiene/SKILL.md)** | Spring-clean a shared agent backlog so its states tell the truth: close only what is verifiably done, empty the "paused" parking lot, turn fake "risk accepted" items into honest wontfix/open, recover orphans, re-check stale blockers, split follow-ups before closing — then fix what made the pile. Ships a read-only `triage_report.py` + tests. |
-| **[ui-copy-trim](skills/ui-copy-trim/SKILL.md)** | Cut verbose UI helper text (subtitles, captions, hints, status lines) to a few words: a stdlib scanner finds candidates, a short rewrite rule keeps the outcome and drops the mechanism, content and opt-in detail stay, then a phone-width render check in both themes. Ships `copy_scan.py` + tests. |
-
-### 🧠 Context, memory & continuity
+### 🚀 Releasing, CI & delivery
 
 | Skill | What it does |
 | --- | --- |
-| **[session-context](skills/session-context/SKILL.md)** | Keep continuity across sessions — orient a new agent on where a project stands, or checkpoint state so the next session resumes exactly where this one left off. |
-| **[memory-compaction](skills/memory-compaction/SKILL.md)** | Keep an agent's memory lean and its context compaction-resilient — compact the `MEMORY.md` index + one-fact files (merge, prune, split, fix drift) and steer live `/compact` so durable facts survive. |
-| **[context-engine](skills/context-engine/SKILL.md)** | Local, zero-spend recall for an agent — a stdlib BM25 index (+ optional CPU LSA/hybrid) over notes/backlog so a fresh session finds prior decisions & dupes at pickup. No vector DB or embeddings API. |
-| **[save-sidequest](skills/save-sidequest/SKILL.md)** | "Save sidequest": turn the lessons learned recently (memory files, decision logs, owner corrections) into new or updated skills in this repo, stripped of private details, then update the index files, push, and install the new plugin version here. |
+| **[releasing](skills/releasing/SKILL.md)** | Cut clean releases: pick the version, bump beta, generate a changelog from git, and tag a stable only on request. |
+| **[timed-release](skills/timed-release/SKILL.md)** | Turn a clock-time feature stop and release deadline into one schedule that an orchestrator and its builders follow without idling. |
+| **[ci-check-watcher](skills/ci-check-watcher/SKILL.md)** | Let many agents wait on GitHub PR checks through one shared watcher so none of them hit the API rate limit. |
+| **[github-actions-cost-control](skills/github-actions-cost-control/SKILL.md)** | Diagnose and stop GitHub Actions free-tier minute burn by finding the biggest burners and fixing them. |
+| **[pipeline-fix-verify-loop](skills/pipeline-fix-verify-loop/SKILL.md)** | Fix a visual or data fault that only shows after a slow pipeline by proving the fix on the smallest case first. |
 
-### ⏳ Usage limits & cost control
-
-| Skill | What it does |
-| --- | --- |
-| **[usage-limit-guard](skills/usage-limit-guard/SKILL.md)** | Keep a repo-backed autonomous loop making progress across Claude's 5h/weekly limits and outages — read local token-burn, detect the limit headlessly, and resume from durable repo state instead of `--resume`. |
-| **[pipeline-fix-verify-loop](skills/pipeline-fix-verify-loop/SKILL.md)** | Fix a visual or data fault judged only after a slow pipeline: name the fault from the shipped files, prove on the smallest case, count breadth across all data before building, let the picture decide, second reviewer for wide rules. |
-| **[github-actions-cost-control](skills/github-actions-cost-control/SKILL.md)** | Diagnose and stop GitHub Actions free-tier minute burn — find the biggest burners (paused-project crons, macOS 10× runners, burst-commit CI) and fix them. |
-
-### 🎮 Gaming rig, handhelds & desktop (Windows)
+### 📋 Backlog & process
 
 | Skill | What it does |
 | --- | --- |
-| **[steam-shortcut](skills/steam-shortcut/SKILL.md)** | Add a non-Steam game (any `.exe`/launcher) to the Steam library by safely editing `shortcuts.vdf` — parses, preserves, backs up, round-trip-verifies. Cross-platform. |
-| **[hdr-gaming-setup](skills/hdr-gaming-setup/SKILL.md)** | Set up and PROVE the Windows 11 HDR gaming stack on an OLED + NVIDIA RTX rig — monitor OSD, Windows HDR Calibration (HGIG), RTX HDR + Dynamic Vibrance, and a driver-log engagement test. |
-| **[display-off-shortcut](skills/display-off-shortcut/SKILL.md)** | Start-menu shortcut + conflict-free `Ctrl+Alt+<key>` hotkey that turns the monitor off while the PC keeps running (downloads/streaming continue); wake with any mouse move or keypress. |
-| **[isolated-streaming-host-mock](skills/isolated-streaming-host-mock/SKILL.md)** | Stand up an ISOLATED mock game-streaming host (Sunshine/Apollo/Vibepollo) next to a real one for testing a client — copied prefix + offset ports + virtual-display + kill-by-port — without disrupting real gaming or the real host. Ships `start-mock.ps1` / `stop-mock.ps1` / `mock.conf`. |
-| **[game-mod-setup](skills/game-mod-setup/SKILL.md)** | Install a game plus a community mod list so every change is reversible and proven from the loader's own log: drive and source checks, launcher/ini traps, progress with real ETAs, copy-verify-switch moves, and a ledger to snapshot, diff, park and hash-verify-restore mods. Ships `modledger.py` + tests. |
-| **[game-render-injection](skills/game-render-injection/SKILL.md)** | Inject an upscaler or neural-rendering model (e.g. DLSS 5 via an OptiScaler fork, a ReShade add-on chain, or a capture overlay) safely: anti-cheat and publisher-policy check first, signed model files only, placement next to the real shipping exe, proof from dispatch logs, and a per-game on/off ledger. |
-| **[settings-ab-test](skills/settings-ab-test/SKILL.md)** | Answer "which setting is better?" with evidence: pin the installed version, read its docs before naming an option, run alternating A/B runs, capture PresentMon frame timing, and judge with an exact permutation test (runs as samples) that says when a difference is not proven and how many runs would settle it. Ships `abtest.py` + tests. |
-| **[network-stutter-triage](skills/network-stutter-triage/SKILL.md)** | Find why streaming stutters without breaking the link: baseline first, one interleaved ping loop to decide "network or that one device", real adapter limits (streams, USB port speed), one change at a time with a revert, drivers from trusted catalogs only. Ships `interleaved_ping.ps1` + `ping_report.py` (+ tests). |
-| **[windows-host-cleanup](skills/windows-host-cleanup/SKILL.md)** | Reclaim disk space (list first, reversible, in-use aware), show the whole autostart list with ranked advice and OS-native disables, and diagnose a process that will not die instead of rebooting it away; clean an agent fleet's build trees (keep active ones, never a repository, unlink junctions before deleting). Ships a read-only `autostart_inventory.ps1` covering the common autostart sources (Sysinternals Autoruns for the deep ones). |
-| **[handheld-ftp-backup](skills/handheld-ftp-backup/SKILL.md)** | Manage an Android handheld's storage over Wi-Fi FTP: inventory, manifest-backed backup into a fresh dated folder, safe save transfers between emulators and devices, SD reformat for files over 4 GB, and a verified restore that never overwrites a newer save on the device; plus the scoped-storage / volume-ID / app-update save-path traps. Ships `ftpdu.py` / `ftpbackup.py` / `ftprestore.py` (+ tests). |
-| **[machine-config-journal](skills/machine-config-journal/SKILL.md)** | Keep a private repo per machine or device that records every config change with its before-state, verification and exact reversal, plus a scannable README change log; reviews amend entries instead of erasing them. Ships `journal.py` (init / add) + tests. |
+| **[feature](skills/feature/SKILL.md)** | Drive a feature end to end through scope and design, implementation, test and verify, and release. |
+| **[bugfix](skills/bugfix/SKILL.md)** | Drive a bug to a verified fix: reproduce, fix the root cause, add a regression test, verify, and release. |
+| **[backlog-hygiene](skills/backlog-hygiene/SKILL.md)** | Spring-clean a shared backlog so its states tell the truth, closing only what is verifiably done. |
+| **[process-time-audit](skills/process-time-audit/SKILL.md)** | Find where a project's time actually went, then turn the top causes into applied fixes. |
+| **[ui-copy-trim](skills/ui-copy-trim/SKILL.md)** | Cut verbose helper text in a web UI down to a few words with a scanner and a short rewrite rule. |
 
-### 🎬 Media & migration (the original side quests)
+### 🧠 Memory, context & continuity
 
 | Skill | What it does |
 | --- | --- |
-| **[video-understanding](skills/video-understanding/SKILL.md)** | Give the agent eyes on a video (file or URL): probe it, find its structure (scene cuts, black, freeze, silence), spend a frame budget where the picture changes, read the stills, and pull captions with their provenance labeled. Pairs with the [claude-video-vision](https://github.com/jordanrendric/claude-video-vision) plugin; the bundled `videoscan.py` is the no-Node, no-ffprobe fallback. |
-| **[photo-reconciler](skills/photo-reconciler/SKILL.md)** | Reconcile a Google Photos export against iCloud and upload only what's genuinely missing — no duplicates. Windows + iCloud for Windows. |
-| **[source-finder](skills/source-finder/SKILL.md)** | Identify the song/media playing in a video or audio clip and return the source (artist + title + link) — handles live covers and un-catalogued originals that Shazam can't. |
-| **[game-walkthrough](skills/game-walkthrough/SKILL.md)** | Paste a game screenshot + game name (+ quest name) and get your exact next move — retrieved from guides and frame-read quest videos, never from model memory; grows a persistent per-game knowledge base in `kb/`. |
+| **[session-context](skills/session-context/SKILL.md)** | Keep continuity across sessions so a new agent resumes exactly where the last one left off. |
+| **[memory-compaction](skills/memory-compaction/SKILL.md)** | Keep an agent's memory store lean and its context compaction-resilient. |
+| **[context-engine](skills/context-engine/SKILL.md)** | Give an agent local, zero-spend recall over notes and a backlog with a stdlib BM25 index. |
+| **[save-sidequest](skills/save-sidequest/SKILL.md)** | Turn lessons learned recently into new or updated skills in this repo, then push and install the new version. |
+| **[usage-limit-guard](skills/usage-limit-guard/SKILL.md)** | Survive Claude Code usage limits and resume a long autonomous loop from durable repo state. |
 
-Several skills below have a deeper walkthrough — the rest are fully documented in
+### ⏱️ Watchers & automation
+
+| Skill | What it does |
+| --- | --- |
+| **[watcher-reliability](skills/watcher-reliability/SKILL.md)** | Make headless Claude and MCP watchers fail loudly at the start with a preflight check instead of silently mid-run. |
+| **[watcher-cleanup](skills/watcher-cleanup/SKILL.md)** | Scan for and clean dead or orphaned custom watchers so config litter and stale health records do not pile up. |
+| **[durable-claude-automation](skills/durable-claude-automation/SKILL.md)** | Make scheduled Claude automations survive desktop-app restarts, updates and crashes on Windows. |
+| **[shipment-watch](skills/shipment-watch/SKILL.md)** | Watch a vendor's public shipping dashboard and notify once when the batch covering your order ships. |
+| **[stray-process-scan](skills/stray-process-scan/SKILL.md)** | Find and stop stray processes that agent sessions leave running on a Windows PC. |
+
+### 🎮 Windows PC, games & handhelds
+
+| Skill | What it does |
+| --- | --- |
+| **[windows-host-cleanup](skills/windows-host-cleanup/SKILL.md)** | Reclaim disk space, audit autostart entries and handle stuck processes on Windows without deleting anything still needed. |
+| **[machine-config-journal](skills/machine-config-journal/SKILL.md)** | Keep a private git journal per machine of every intentional config change, with its before-state, verification and reversal. |
+| **[hdr-gaming-setup](skills/hdr-gaming-setup/SKILL.md)** | Set up and verify the full Windows 11 HDR gaming pipeline on an HDR monitor with an NVIDIA RTX GPU. |
+| **[display-off-shortcut](skills/display-off-shortcut/SKILL.md)** | Create a Start-menu shortcut with a global hotkey that turns the display off without sleeping the PC. |
+| **[steam-shortcut](skills/steam-shortcut/SKILL.md)** | Add a non-Steam game to the Steam library by safely editing shortcuts.vdf. |
+| **[game-mod-setup](skills/game-mod-setup/SKILL.md)** | Install a PC game plus a community mod list reversibly, with every mod proven to load from the loader's own log. |
+| **[game-render-injection](skills/game-render-injection/SKILL.md)** | Inject an upscaler or neural-rendering model into a game that lacks it, safely and reversibly. |
+| **[settings-ab-test](skills/settings-ab-test/SKILL.md)** | Settle which game or driver setting is better with a controlled A/B test instead of guesses. |
+| **[network-stutter-triage](skills/network-stutter-triage/SKILL.md)** | Find out why game or video streaming stutters on a home network without breaking the link you are standing on. |
+| **[isolated-streaming-host-mock](skills/isolated-streaming-host-mock/SKILL.md)** | Stand up an isolated mock game-streaming host next to a real one without disturbing its pairings. |
+| **[handheld-ftp-backup](skills/handheld-ftp-backup/SKILL.md)** | Manage an Android gaming handheld's files from a PC over Wi-Fi FTP, with hashed backups and safe restores. |
+| **[game-walkthrough](skills/game-walkthrough/SKILL.md)** | Tell the player what to do and where to go next in a game from a screenshot and the game name. |
+
+### 🎬 Media & files
+
+| Skill | What it does |
+| --- | --- |
+| **[video-understanding](skills/video-understanding/SKILL.md)** | Give the agent eyes on a video by finding its structure, sampling frames where the picture changes and pulling captions. |
+| **[source-finder](skills/source-finder/SKILL.md)** | Identify the song or media playing in a clip and output the source with a link. |
+| **[photo-reconciler](skills/photo-reconciler/SKILL.md)** | Reconcile a Google Photos export against an iCloud library so only genuinely missing photos get uploaded. |
+
+Several skills have a deeper walkthrough below; the rest are fully documented in
 their own `SKILL.md`.
 
 ---
